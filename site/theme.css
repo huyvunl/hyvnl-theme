@@ -1,4 +1,4 @@
-/* hyvnl-theme 1.9.0
+/* hyvnl-theme 1.10.0
    The shared look for my sites: ink on paper, lots of empty space.
    Don't edit this copy. Change it in the hyvnl-theme repo, then copy it in again.
    Guide: GUIDE.md in the hyvnl-theme repo. */
@@ -560,6 +560,37 @@ input[type="date"].field { -webkit-appearance: none; appearance: none; min-heigh
 /* ---------- mark: a quiet grey word after a title, for example who may see it (1.9.0) ---------- */
 .mark { margin-left: 0.8em; color: var(--grey); white-space: nowrap; }
 
+/* ---------- picks: pictures in a form, each with a field and a toggle (1.10.0) ----------
+   <fieldset class="picks"><legend>…</legend><ul class="pick-grid"><li class="pick"><div class="pick-frame"><img …></div>
+   <input class="field" …><label class="toggle"><input type="checkbox" …>…</label></li></ul></fieldset>
+   A toggle that is on fades its picture. .pick-state is a grey line under one; .pick-add a quiet "+ word" button. */
+.picks { margin: 2em 0 0; padding: 0; border: 0; min-width: 0; }
+.picks > legend { padding: 0; font-size: var(--size-menu); font-weight: 600; letter-spacing: 0.2em; color: var(--ink); }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 1.4em 1.2em; margin: 0.8em 0 0; padding: 0; list-style: none; }
+.pick { min-width: 0; font-size: var(--size-menu); letter-spacing: 0.1em; }
+.pick-frame { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border: 1px solid var(--hairline); overflow: hidden; }
+.pick-frame img, .pick-frame canvas { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.pick .field { margin-top: 0.4em; padding: 4px 0; }
+.pick .toggle { margin-top: 0.2em; }
+.pick-state { margin: 0.3em 0 0; color: var(--grey); line-height: 1.6; }
+.pick:has(.toggle input:checked) .pick-frame { opacity: 0.35; }
+.pick-add { display: inline-block; margin-top: 1.2em; padding: 0; border: 0; background: none; font: inherit; font-size: var(--size-menu); letter-spacing: 0.1em; line-height: var(--tap); color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 0.35em; }
+.pick-add:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- carousel: one picture at a time, whole, with numbers under it, no script (1.10.0) ----------
+   <div class="carousel"><figure class="slide" id="b1-1"><img …></figure>…</div>
+   <ol class="carousel-nr"><li><a href="#b1-1">1</a></li>…</ol>. Swipe or scroll sideways; each number jumps to its picture.
+   A picture is never cropped: a tall one gets paper on both sides. One picture alone: <figure class="lone"><img …></figure>. */
+.carousel { display: flex; width: 100%; max-width: var(--column); margin: 1.6em 0 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; height: min(62vh, 24rem); margin: 0; scroll-snap-align: center; scroll-margin-top: 1.6em; }
+.slide img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.carousel-nr { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; max-width: var(--column); margin: 0.2em 0 0; padding: 0; list-style: none; font-size: var(--size-menu); letter-spacing: 0.1em; }
+.carousel-nr a { display: inline-block; min-width: var(--tap); line-height: var(--tap); text-align: center; color: var(--grey); text-decoration: none; }
+.carousel-nr a:hover, .carousel-nr a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 0.35em; }
+.lone { width: 100%; max-width: var(--column); margin: 1.6em 0 0; }
+.lone img { display: block; max-width: 100%; width: auto; height: auto; max-height: min(62vh, 24rem); margin: 0 auto; }
+
 /* ---------- pop-out: a word (or "+") that opens a framed panel over the page, no script ----------
    <details class="pop" name="…"><summary>…</summary><div class="pop-panel">…</div></details>
    Pop-outs with the same name close each other (browsers from 2024). Inside .head the panel hangs under the
@@ -666,7 +697,9 @@ a.stamp:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 /* ---------- print: ink on white paper, title and words only ---------- */
 @media print {
   body { background: #fff; color: #000; }
-  .menu, .back, .add, .add-fixed, .entry-tools, .stamp, .form, .actions, .card-actions { display: none; }
+  .menu, .back, .add, .add-fixed, .entry-tools, .stamp, .form, .actions, .card-actions, .carousel-nr { display: none; }
+  .carousel { display: block; overflow: visible; }
+  .slide { height: auto; margin-top: 1em; break-inside: avoid; }
   .wide { padding: 0; }
   .cards { display: block; }
   .card { min-height: 0; margin-bottom: 1em; }

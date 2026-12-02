@@ -59,6 +59,17 @@
           <span class="toggles"><label class="toggle"><input type="radio" name="r-3" value="a" checked>intet</label><label class="toggle"><input type="radio" name="r-3" value="b">læser</label><label class="toggle"><input type="radio" name="r-3" value="c">skriver</label></span></div>
       </div>
     </fieldset>
+    <fieldset class="picks"><legend>billeder</legend>
+      <ul class="pick-grid">
+        <li class="pick"><div class="pick-frame"><img src="example-wide.svg" alt="" width="800" height="600"></div>
+          <input class="field" aria-label="beskrivelse af billede 1" placeholder="beskrivelse" value="et billede">
+          <label class="toggle"><input type="checkbox" name="fjern-1" value="1">fjern</label></li>
+        <li class="pick"><div class="pick-frame"><img src="example-tall.svg" alt="" width="450" height="800"></div>
+          <input class="field" aria-label="beskrivelse af billede 2" placeholder="beskrivelse">
+          <label class="toggle"><input type="checkbox" name="fjern-2" value="1" checked>fjern</label><p class="pick-state">fjernes ved gem</p></li>
+      </ul>
+      <button class="pick-add" type="button">+ vælg billeder</button>
+    </fieldset>
     <div class="actions"><button class="button" type="submit">gem</button><a href="/log.html">fortryd</a></div>
   </form>
   <span class="stamp" aria-hidden="true"></span>

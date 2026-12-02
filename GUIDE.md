@@ -400,6 +400,38 @@ A name, then words to pick exactly one of (`.shares`, `.share-grid`, `.share-row
 
 A quiet grey word after a title (`.mark`), in a log or a title line, for example `privat`. `<a href="…">titel</a><span class="mark">privat</span>`.
 
+### Picks
+
+Pictures in a form (`.picks`, `.pick-grid`, `.pick`, `.pick-frame`, `.pick-state`, `.pick-add`), each in a frame with a field under it and a toggle (for example `fjern`). A toggle that is on fades its picture. `.pick-state` is a grey line under one picture; `.pick-add` is a quiet `+ word` button, for a page whose own script adds pictures. Copy the HTML from `site/form.html`.
+
+```html
+<fieldset class="picks"><legend>billeder</legend>
+  <ul class="pick-grid">
+    <li class="pick"><div class="pick-frame"><img src="…" alt="" width="800" height="600"></div>
+      <input class="field" aria-label="beskrivelse" placeholder="beskrivelse">
+      <label class="toggle"><input type="checkbox" name="fjern" value="1">fjern</label></li>
+  </ul>
+</fieldset>
+```
+
+- Do: give each picture its `width` and `height`, so the page doesn't jump while it loads.
+- Don't: put a script in the theme; the `+ word` button only does something on a page with its own script.
+
+### Carousel
+
+One picture at a time, whole, with numbers under it (`.carousel`, `.slide`, `.carousel-nr`), and no script: swipe or scroll sideways, or press a number. A picture is never cropped; a tall one gets paper on both sides. The numbers can't show which picture is in view after a swipe, and pressing one may move the page a little. One picture alone: `.lone`. Printed, the pictures stand one under the other. Copy the HTML from `site/story.html`.
+
+```html
+<div class="carousel">
+  <figure class="slide" id="b1-1"><img src="…" alt="" width="800" height="600" loading="lazy"></figure>
+  <figure class="slide" id="b1-2"><img src="…" alt="" width="450" height="800" loading="lazy"></figure>
+</div>
+<ol class="carousel-nr" aria-label="billeder"><li><a href="#b1-1" aria-label="billede 1">1</a></li><li><a href="#b1-2" aria-label="billede 2">2</a></li></ol>
+```
+
+- Do: give each slide an `id` that its number links to, unique on the page.
+- Don't: use it for one picture (use `.lone`).
+
 ### Pop-out
 
 A word (or `+`) that opens a framed panel over the page, without scripts (`.pop`, `.pop-add` for a `+`, `.pop-panel`). Pressing the word again, or a `fortryd` link back to the page, closes it. Give every pop-out on a page the same `name`: then opening one closes the others (browsers from 2024; older ones simply leave them open). Inside `.head` the panel hangs under the title; inside `.card-actions` it is as wide as the card. An open panel covers what is under it until it is closed. Copy the HTML from `site/cards.html`.
@@ -701,6 +733,7 @@ Considered and left out: text set top-to-bottom as a margin accent, and a name s
 
 ## 12. Changes
 
+- **1.10.0** (2026-12-02): new: picks (`.picks`, `.pick-grid`, `.pick`, `.pick-frame`, `.pick-state`, `.pick-add`: pictures in a form) and the carousel (`.carousel`, `.slide`, `.carousel-nr`, `.lone`: one picture at a time, no script), shown in `site/form.html` and `site/story.html`. Pages made for 1.9 look the same.
 - **1.9.0** (2026-11-27): new: choice rows (`.shares`, `.share-grid`, `.share-row`, `.share-name`: a name, then words to pick one of) and the mark (`.mark`: a grey word after a title), shown in `site/form.html`. Card labels no longer break onto two lines. Pages made for 1.8 look the same, apart from that.
 - **1.8.1** (2026-11-25): fix: on phones, a page with the add link that stays no longer lets the focused link end up behind the strip, when moving through the page with the keyboard or when a page scrolls something just into view. Pages look the same. To get it, copy `theme.css`.
 - **1.8.0** (2026-11-25): new: entries (`.entry`, `.entry-title`, `.entry-date`, `.entry-tools`), the log with spans (`.log-spans`), the add link that stays (`.add-fixed`), and the starter page `story.html`. Small spacing: toggles and a meta line in and after a form, and date fields look like the other fields. Pages made for 1.7 look the same. The specimen's pictures in the README still show 1.7.
