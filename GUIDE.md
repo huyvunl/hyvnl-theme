@@ -465,12 +465,12 @@ A small faded blue dot with a see-through lime dot resting low inside it, in the
 
 ### Site icon
 
-The stamp is also the icon in the browser tab, in bookmarks and on a phone's home screen. Four files in `site/` (and three square twins, below):
+The stamp is also the icon in the browser tab, in bookmarks and on a phone's home screen. Four files in `site/`, all of them the round stamp on a clear background:
 
 - `favicon.ico`: a real ICO file holding two pictures, 16×16 and 32×32, each drawn on its own so the stamp stays crisp, on a clear background. Safari and older browsers look for this one first.
 - `favicon-32.png`: the same drawing as a 32×32 picture on a clear background.
 - `favicon.svg`: the stamp as two plain circles on a clear background, filling the whole icon. Same colours and shape as `.stamp`. Browsers that show SVG tab icons take this.
-- `apple-touch-icon.png`: 180×180 for phones and for Safari's Favorites and start page. Apple expects an opaque square (iOS may fill anything see-through with a solid colour), and rounds the corners itself. So it is a full-bleed square of the stamp's blue `#8fa7bf` with the lime dot in the middle: it reads as the stamp and has no light square around it. Tabs never use it; they use the clear icons above.
+- `apple-touch-icon.png`: the same drawing as a 180×180 picture on a clear background: round, with see-through corners like the others. Safari picks this large icon first, for its tabs as well as its Favorites and start page, so it must look like the tab icon. iOS may fill its clear corners with a solid colour on a phone's home screen; round tabs matter more here.
 
 Put these four lines in every page's `<head>`, right after the theme, in this order:
 
@@ -481,10 +481,11 @@ Put these four lines in every page's `<head>`, right after the theme, in this or
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ```
 
-- Order: ICO first, then PNG, then SVG. Browsers that can show SVG take the SVG; Safari takes what it can read from the first lines. No `mask-icon`: Safari dropped pinned-tab icons that need it.
+- Order: ICO first, then PNG, then SVG. Browsers that can show SVG take the SVG (Safari 26 too). No `mask-icon`: Safari dropped pinned-tab icons that need it.
+- The three PNG pictures (`favicon-32.png`, the two inside `favicon.ico`, `apple-touch-icon.png`) are drawn from the same circles as `favicon.svg` by `tools/make_icons.py` in the hyvnl.com repo: clean edges, corners fully clear, no metadata. Run it again rather than editing a picture by hand.
 
 - Do: serve the four files from the site's own address (the CSP's `img-src 'self'` allows them), with the headers from section 8, except caching: they hold nothing private, so let them be kept for a day (`Cache-Control: public, max-age=86400`). Safari keeps its own icon store and tends to skip icons sent with `no-store`. Send `favicon.ico` as `image/x-icon`.
-- Safari draws every tab and Favorites icon on its own white tile, and it takes the SVG too (Safari 26 reads SVG icons), so a round icon shows white corners there. `site/` therefore also holds square twins of the three tab icons: `favicon-square.ico`, `favicon-square-32.png` and `favicon-square.svg`. They are the same stamp colours drawn as a full-bleed blue square with the lime dot, the same picture as the touch icon. A page can't tell Safari from other browsers, so the server does: when the browser is Safari (its `User-Agent` has `Version/…` and `Safari/…` and none of `Chrome`, `Chromium`, `CriOS`, `FxiOS`, `EdgiOS`, `Edg`, `OPR`, `OPiOS`, `Firefox`), the answers to `/favicon.ico`, `/favicon-32.png` and `/favicon.svg` are the square files; everyone else gets the round ones. Send `Vary: User-Agent` on those three answers, so no shared cache hands one browser the other's file. The `<link>` lines don't change. A site that doesn't care about Safari's white corners can skip the square files.
+- Every browser gets the same four files, so the server needs no rule per browser and no `Vary`. (1.7.2 sent Safari square twins; 1.10.1 drops them, and makes the large icon round and clear instead, since Safari takes that one first.)
 - Do: answer `/favicon.ico` with the ICO file itself (no redirect: browsers keep a redirect for a very long time).
 - Don't: change their colours per site, or redraw one file without the others. Browsers keep icons a long time, so after a change a hard refresh, or clearing Safari's icon cache, may be needed to see it.
 
@@ -733,6 +734,7 @@ Considered and left out: text set top-to-bottom as a margin accent, and a name s
 
 ## 12. Changes
 
+- **1.10.1** (2026-12-03): fix: the round stamp in Safari's tabs too. `apple-touch-icon.png` is now the round stamp on a clear background, like the tab icons, because Safari takes this large icon first. The Safari-only square twins (`favicon-square.ico`, `favicon-square-32.png`, `favicon-square.svg`) and their server rule are gone: every browser gets the same files. `favicon-32.png` and `favicon.ico` are redrawn by a script with the same pixels. Pages and `<link>` lines don't change (bump a `?v=` on them so browsers fetch the new files). To get it in a site, copy the three PNG/ICO files, delete the square files and the server rule.
 - **1.10.0** (2026-12-02): new: picks (`.picks`, `.pick-grid`, `.pick`, `.pick-frame`, `.pick-state`, `.pick-add`: pictures in a form) and the carousel (`.carousel`, `.slide`, `.carousel-nr`, `.lone`: one picture at a time, no script), shown in `site/form.html` and `site/story.html`. Pages made for 1.9 look the same.
 - **1.9.0** (2026-11-27): new: choice rows (`.shares`, `.share-grid`, `.share-row`, `.share-name`: a name, then words to pick one of) and the mark (`.mark`: a grey word after a title), shown in `site/form.html`. Card labels no longer break onto two lines. Pages made for 1.8 look the same, apart from that.
 - **1.8.1** (2026-11-25): fix: on phones, a page with the add link that stays no longer lets the focused link end up behind the strip, when moving through the page with the keyboard or when a page scrolls something just into view. Pages look the same. To get it, copy `theme.css`.
