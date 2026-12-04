@@ -1,15 +1,15 @@
-/* hyvnl-theme space 1 (experiment)
+/* hyvnl-theme space 2
    The space look: a still night sky behind dark glass, an interactive sky on the front page, the stamp "Eclipse".
-   It replaces theme.css on the pages of a site that has switched the experiment on; theme.css itself is untouched.
+   It replaces theme.css on a site's pages (for every visitor, or for those who switch it on); theme.css is untouched.
    It styles the same classes as theme.css (menu, lock, stamp, column, prose, form, toggles, picks, carousel, editor, …)
    plus the space pieces (sky, sky-card, sky-cover, sky-keys, sky-pane, chip). Fonts from the site's own origin.
    Don't edit this copy. Change it in the hyvnl-theme repo, then copy it in again. Guide: GUIDE.md, section 13.
-   The ?v=2 in the font addresses must match the site's SPACE_VERSION (hyvnl.com: src/space/shell.js). */
+   The ?v=3 in the font addresses must match the site's SPACE_VERSION (hyvnl.com: src/space/shell.js). */
 
 /* ---------- fonts (SIL Open Font License 1.1, see fonts/OFL.txt) ---------- */
-@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2?v=2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2?v=2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2?v=2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2?v=3") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2?v=3") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2?v=3") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
 
 /* ---------- tokens ---------- */
 :root {
