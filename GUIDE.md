@@ -734,6 +734,7 @@ Considered and left out: text set top-to-bottom as a margin accent, and a name s
 
 ## 12. Changes
 
+- **1.11.0** (2026-12-04): new, an experiment: the space look (section 13), in new files only: `site/space.css`, `site/space.js` and `site/fonts/` (Instrument Sans and Newsreader, OFL). `theme.css`, the starter pages and the specimen don't change; pages made for 1.10 look exactly the same.
 - **1.10.1** (2026-12-03): fix: the round stamp in Safari's tabs too. `apple-touch-icon.png` is now the round stamp on a clear background, like the tab icons, because Safari takes this large icon first. The Safari-only square twins (`favicon-square.ico`, `favicon-square-32.png`, `favicon-square.svg`) and their server rule are gone: every browser gets the same files. `favicon-32.png` and `favicon.ico` are redrawn by a script with the same pixels. Pages and `<link>` lines don't change (bump a `?v=` on them so browsers fetch the new files). To get it in a site, copy the three PNG/ICO files, delete the square files and the server rule.
 - **1.10.0** (2026-12-02): new: picks (`.picks`, `.pick-grid`, `.pick`, `.pick-frame`, `.pick-state`, `.pick-add`: pictures in a form) and the carousel (`.carousel`, `.slide`, `.carousel-nr`, `.lone`: one picture at a time, no script), shown in `site/form.html` and `site/story.html`. Pages made for 1.9 look the same.
 - **1.9.0** (2026-11-27): new: choice rows (`.shares`, `.share-grid`, `.share-row`, `.share-name`: a name, then words to pick one of) and the mark (`.mark`: a grey word after a title), shown in `site/form.html`. Card labels no longer break onto two lines. Pages made for 1.8 look the same, apart from that.
@@ -751,3 +752,27 @@ Considered and left out: text set top-to-bottom as a margin accent, and a name s
 - **1.1.1** (2026-11-18): fix: the menu links, `…` and the lock could not be clicked, because the centre (made positioned in 1.1.0 for the stamp) was drawn over the menu. The menu now sits above it (`z-index: 2`). Nothing looks different. New: the click check in section 6.
 - **1.1.0** (2026-11-18): the concept, the stamp, slow ink, quiet selection, paper by season, print, the list and reading pieces, three new starter pages (`list.html`, `reading.html`, `404.html`), and the specimen page. Pages made for 1.0.0 look the same.
 - **1.0.0** (2026-11-18): first version, taken from hyvnl.com as it looked on 2026-11-18.
+
+## 13. The space look (experiment)
+
+A second look for a site that wants to try it: a dark night sky behind glass, a sky that moves on the front page, and the stamp "Eclipse" (a blue ring, a lime disc that rises). It breaks three of the principles on purpose (it moves, it downloads fonts from the site itself, it has a script), so it is an experiment, kept apart: it never changes `theme.css`, and a site switches it on per browser, never for everyone.
+
+**Files.** `site/space.css` replaces `theme.css` on a page; `site/space.js` is its one script; `site/fonts/` holds `instrument-sans.woff2`, `newsreader.woff2`, `newsreader-italic.woff2` and `OFL.txt`. The site serves them from its own origin at versioned addresses (`/space.css?v=2`, `/space.js?v=2`, `/fonts/….woff2?v=2`), cached for a day. Raise the version whenever any of them changes; the font addresses inside `space.css` carry the same number.
+
+**The page.** It uses today's classes (menu, lock, stamp, column, prose, form, toggles, picks, carousel, editor) and adds:
+
+- in `<head>`: `<link rel="stylesheet" href="/space.css?v=2">` instead of `theme.css`, and `<script type="module" src="/space.js?v=2"></script>`
+- first in `<body data-sky="still">` (`data-sky="live"` on the front page): `<div class="sky" aria-hidden="true"><canvas class="sky-stars"></canvas></div>`; the front page adds `sky-live`, three `sky-glow` layers, `sky-grain` and `sky-vignette`
+- the stamp: `<a class="stamp" href="/?laas">` with the Eclipse drawing (`svg.eclipse`, `circle.eclipse-disc`), and just before it the lock `<form class="lock sky-lock" id="laas" hidden>`: a field with no visible text (`aria-label` only) and, for a site's admin, a gear link `a.sky-gear` (`svg.sky-gear-icon`) to the settings; it shows without `hidden` on the password page itself
+- "+ skriv"-style links (`a.add`, and `.sky-new a`): a drawn plus `svg.sky-plus` with the word in `.visually-hidden`
+- lists: `ul.sky-cards` of `a.sky-card` (a picture or a drawn `svg.sky-art`, then `.sky-card-text` with `.sky-card-date`, `.sky-card-title`, `.sky-card-facts`, `.sky-count`, `.sky-grow` while it grows)
+- a story's opening: `header.sky-cover` (picture or drawn sky, `.sky-cover-text` with the `h1.title` and `.meta`)
+- a settings page: `.sky-md` with the list `nav.sky-keys` (`.sky-new` for a new one) and one `section.sky-pane`; rows are `fieldset.sky-row`, words are `.chip` (a checkbox or radio inside a label); `.sky-seg` holds three radios and `.sky-who` the chips it shows only for the third (CSS `:has()`, no script); `details.sky-more`, `.sky-danger` and `button.sky-red` for the rare and the dangerous
+
+**Rules.**
+
+- Every page works without the script: the stamp is a link to the password page, every form posts, the chips show and hide by CSS.
+- The script never turns text into HTML; pages that load it send `script-src 'self'; require-trusted-types-for 'script'; trusted-types 'none'` (the editor pages' policy) and no inline script or `style` attribute.
+- Reduced motion: the sky is one still frame and nothing slides. While the tab is hidden the sky stops.
+- The look is always dark; print falls back to black on white.
+- Accessibility as in section 6: focus outlines in lime, 44px taps, the stamp says `aria-expanded` when its lock opens.
