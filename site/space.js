@@ -1,4 +1,4 @@
-// hyvnl-theme space 3: the one script of the space look. Guide: GUIDE.md, section 13.
+// hyvnl-theme space 4: the one script of the space look. Guide: GUIDE.md, section 13.
 // Every page works without it: the stamp is a link to the password page and every form posts normally.
 // With it: the sky is drawn (moving on the front page, still elsewhere) and the stamp opens the lock beside it.
 // On a phone or tablet (a finger, no mouse) the front page's sky is lighter: see moving().
@@ -130,7 +130,7 @@ const glyphSize = (S) => Math.max(16, Math.min(22, S * 0.08));
 // now and then a shooting star, a slow drift when idle; a tap on the sky also lights up Leo and Aquarius at two random
 // places (not again until they have faded). Stops while the tab is hidden. Reduced motion: one still frame, no pulse, and
 // the signs appear and go without moving.
-// On a phone or tablet (lite): fewer stars, at most 30 frames a second, no idle drift, and the glows stay where space.css
+// On a phone or tablet (lite): fewer stars, no idle drift, and the glows stay where space.css
 // puts them; the sky moves only while a finger is on it and while a pulse, the signs, a shooting star or the tilt settling
 // back still need frames, then it stops until the next touch.
 function moving(cv) {
@@ -164,7 +164,6 @@ function moving(cv) {
   let show = null; // the star signs: when the tap was, and where each landed ({ t, at: [{ x, y, S }, …] })
   let hiddenAt = 0;
   let touching = false; // a finger (or button) is down
-  let drawnAt = -1e9; // when the last frame was drawn (lite: at most one every 30 ms)
   const lite = () => phone.matches;
   const wake = () => { if (lite() && !reduced.matches) start(); };
 
@@ -266,18 +265,15 @@ function moving(cv) {
   function frame(now) {
     const calm = reduced.matches;
     const light = lite();
-    if (light && !calm && now - drawnAt < 30) { raf = requestAnimationFrame(frame); return; } // 30 frames a second
-    drawnAt = now;
     const idle = now - last > 4000;
     const drift = idle && !calm && !light;
     const tx = drift ? 0.5 + Math.sin(now / 9000) * 0.18 : p.x;
     const ty = drift ? 0.5 + Math.cos(now / 11000) * 0.14 : p.y;
-    // half the frames on a phone: each one eases twice as far
-    const k = calm ? 1 : light ? 0.12 : 0.06;
+    const k = calm ? 1 : 0.06;
     e.x += (tx - e.x) * k;
     e.y += (ty - e.y) * k;
     const lensOn = light ? touching : p.on && !idle;
-    e.lens = calm ? 0 : e.lens + ((lensOn ? 1 : 0) - e.lens) * (light ? 0.15 : 0.08);
+    e.lens = calm ? 0 : e.lens + ((lensOn ? 1 : 0) - e.lens) * 0.08;
     const dx = e.x - 0.5, dy = e.y - 0.5, cx = p.x * W, cy = p.y * H;
     const R = Math.min(220, Math.max(130, W * 0.14));
     const diagonal = Math.hypot(W, H);
@@ -326,8 +322,7 @@ function moving(cv) {
     }
     if (meteor) {
       const m = meteor;
-      const step = light ? 2 : 1;
-      m.x += m.vx * step; m.y += m.vy * step; m.life += step;
+      m.x += m.vx; m.y += m.vy; m.life++;
       const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
       g.addColorStop(0, "rgba(240,250,220,.9)"); g.addColorStop(1, "rgba(200,230,90,0)");
       ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14); ctx.stroke();
