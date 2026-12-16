@@ -1,15 +1,15 @@
-/* hyvnl-theme space 2
+/* hyvnl-theme space 3
    The space look: a still night sky behind dark glass, an interactive sky on the front page, the stamp "Eclipse".
    It replaces theme.css on a site's pages (for every visitor, or for those who switch it on); theme.css is untouched.
    It styles the same classes as theme.css (menu, lock, stamp, column, prose, form, toggles, picks, carousel, editor, …)
    plus the space pieces (sky, sky-card, sky-cover, sky-keys, sky-pane, chip). Fonts from the site's own origin.
    Don't edit this copy. Change it in the hyvnl-theme repo, then copy it in again. Guide: GUIDE.md, section 13.
-   The ?v=3 in the font addresses must match the site's SPACE_VERSION (hyvnl.com: src/space/shell.js). */
+   The ?v=4 in the font addresses must match the site's SPACE_VERSION (hyvnl.com: src/space/shell.js). */
 
 /* ---------- fonts (SIL Open Font License 1.1, see fonts/OFL.txt) ---------- */
-@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2?v=3") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2?v=3") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2?v=3") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2?v=4") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2?v=4") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2?v=4") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
 
 /* ---------- tokens ---------- */
 :root {
@@ -540,6 +540,17 @@ main:has(> .sky-cards) > .title, main:has(> .sky-cards) > .meta { max-width: var
   html:has(.add-fixed) { scroll-padding-bottom: calc(var(--tap) + 24px); }
   .sky-cover { aspect-ratio: 4 / 3; }
   .sky-card { aspect-ratio: 4 / 3; }
+}
+
+/* ---------- a phone or tablet (a finger, no mouse): lighter and quicker; space.js uses the same test ---------- */
+@media (hover: none) and (pointer: coarse) {
+  /* a tap is a tap at once (no wait for a second tap that would zoom), and a link shows the tap straight away */
+  html { touch-action: manipulation; -webkit-tap-highlight-color: rgba(200, 230, 90, .18); }
+  /* the front page: no grain over the glows, and the glows stay still (space.js leaves them alone) */
+  .sky-grain { display: none; }
+  .sky-glow { will-change: auto; }
+  /* the glass is solid enough to read on without blurring the sky behind it */
+  .form, .sky-pane, .sky-keys { background: rgba(11, 20, 27, .95); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---------- less motion when the device asks for it ---------- */

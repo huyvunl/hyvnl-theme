@@ -1,10 +1,13 @@
-// hyvnl-theme space 2: the one script of the space look. Guide: GUIDE.md, section 13.
+// hyvnl-theme space 3: the one script of the space look. Guide: GUIDE.md, section 13.
 // Every page works without it: the stamp is a link to the password page and every form posts normally.
 // With it: the sky is drawn (moving on the front page, still elsewhere) and the stamp opens the lock beside it.
+// On a phone or tablet (a finger, no mouse) the front page's sky is lighter: see moving().
 // It never turns text into HTML (pages that load it refuse that: Trusted Types); it draws on a canvas and sets CSS variables.
 // Don't edit this copy. Change it in the hyvnl-theme repo, then copy it in again.
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+// A phone or tablet: a finger, no mouse (space.css uses the same test).
+const phone = matchMedia("(hover: none) and (pointer: coarse)");
 const canvas = document.querySelector(".sky-stars");
 const live = document.body.dataset.sky === "live";
 
@@ -61,7 +64,8 @@ function later(fn, ms) {
   return () => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 }
 
-// Every page but the front page: the stars drawn once, and again when the window changes size.
+// Every page but the front page: the stars drawn once, and again when the window changes size. The first time only just
+// after the page's first frame, so the stars never hold up its first paint.
 function still(cv) {
   const draw = () => {
     const { ctx, W, H } = size(cv);
@@ -77,7 +81,7 @@ function still(cv) {
     }
     cv.skyFrames = (cv.skyFrames || 0) + 1;
   };
-  draw();
+  requestAnimationFrame(() => setTimeout(draw, 0));
   addEventListener("resize", later(draw, 150));
 }
 
@@ -126,6 +130,9 @@ const glyphSize = (S) => Math.max(16, Math.min(22, S * 0.08));
 // now and then a shooting star, a slow drift when idle; a tap on the sky also lights up Leo and Aquarius at two random
 // places (not again until they have faded). Stops while the tab is hidden. Reduced motion: one still frame, no pulse, and
 // the signs appear and go without moving.
+// On a phone or tablet (lite): fewer stars, at most 30 frames a second, no idle drift, and the glows stay where space.css
+// puts them; the sky moves only while a finger is on it and while a pulse, the signs, a shooting star or the tilt settling
+// back still need frames, then it stops until the next touch.
 function moving(cv) {
   const name = document.querySelector("a.name");
   const glows = [1, 2, 3].map((n) => document.querySelector(`.sky-glow-${n}`));
@@ -137,12 +144,13 @@ function moving(cv) {
     ({ ctx, W, H } = size(cv));
     const rr = stream(11);
     stars = [];
-    const count = Math.min(900, Math.round((W * H) / 2000));
+    const count = lite() ? Math.min(300, Math.round((W * H) / 3000)) : Math.min(900, Math.round((W * H) / 2000));
     for (let i = 0; i < count; i++) {
       const z = rr() ** 1.8;
       const c = COLOURS(rr());
       stars.push({ x: rr(), y: rr(), z, r: 0.35 + z * 1.5 + (rr() < 0.03 ? 1 : 0), a: 0.25 + z * 0.6, ph: rr() * 6.28, sp: 0.4 + rr() * 1.6, c });
     }
+    cv.skyStars = stars.length; // kept for the checks, like skyFrames
     nameBox = name ? name.getBoundingClientRect() : null;
   }
 
@@ -155,6 +163,10 @@ function moving(cv) {
   let raf = 0;
   let show = null; // the star signs: when the tap was, and where each landed ({ t, at: [{ x, y, S }, …] })
   let hiddenAt = 0;
+  let touching = false; // a finger (or button) is down
+  let drawnAt = -1e9; // when the last frame was drawn (lite: at most one every 30 ms)
+  const lite = () => phone.matches;
+  const wake = () => { if (lite() && !reduced.matches) start(); };
 
   // Two random places, each sign fully on screen with its symbol, clear of the name and of each other. The boxes are the
   // patterns' own bounds, plus room for the tilt (up to 21 px by 15 px) and for the symbol above or below.
@@ -233,11 +245,14 @@ function moving(cv) {
     cv.skySigns = { t: show.t, at: show.at, fade, drawn };
   }
 
-  addEventListener("pointermove", (ev) => { p.x = ev.clientX / W; p.y = ev.clientY / H; p.on = true; last = performance.now(); }, { passive: true });
+  addEventListener("pointermove", (ev) => { p.x = ev.clientX / W; p.y = ev.clientY / H; p.on = true; last = performance.now(); wake(); }, { passive: true });
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => { touching = false; }, { passive: true });
   document.addEventListener("pointerleave", () => { p.on = false; }, { passive: true });
   document.addEventListener("mouseleave", () => { p.on = false; }, { passive: true });
   addEventListener("pointerdown", (ev) => {
     p.x = ev.clientX / W; p.y = ev.clientY / H; p.on = true; last = performance.now();
+    touching = true;
+    wake();
     if (ev.target.closest("a, form, button, input, summary")) return;
     const t = performance.now();
     if (!reduced.matches) { pulses.push({ x: ev.clientX, y: ev.clientY, t }); cv.skyPulses = (cv.skyPulses || 0) + 1; }
@@ -250,13 +265,19 @@ function moving(cv) {
 
   function frame(now) {
     const calm = reduced.matches;
+    const light = lite();
+    if (light && !calm && now - drawnAt < 30) { raf = requestAnimationFrame(frame); return; } // 30 frames a second
+    drawnAt = now;
     const idle = now - last > 4000;
-    const tx = idle && !calm ? 0.5 + Math.sin(now / 9000) * 0.18 : p.x;
-    const ty = idle && !calm ? 0.5 + Math.cos(now / 11000) * 0.14 : p.y;
-    const k = calm ? 1 : 0.06;
+    const drift = idle && !calm && !light;
+    const tx = drift ? 0.5 + Math.sin(now / 9000) * 0.18 : p.x;
+    const ty = drift ? 0.5 + Math.cos(now / 11000) * 0.14 : p.y;
+    // half the frames on a phone: each one eases twice as far
+    const k = calm ? 1 : light ? 0.12 : 0.06;
     e.x += (tx - e.x) * k;
     e.y += (ty - e.y) * k;
-    e.lens = calm ? 0 : e.lens + ((p.on && !idle ? 1 : 0) - e.lens) * 0.08;
+    const lensOn = light ? touching : p.on && !idle;
+    e.lens = calm ? 0 : e.lens + ((lensOn ? 1 : 0) - e.lens) * (light ? 0.15 : 0.08);
     const dx = e.x - 0.5, dy = e.y - 0.5, cx = p.x * W, cy = p.y * H;
     const R = Math.min(220, Math.max(130, W * 0.14));
     const diagonal = Math.hypot(W, H);
@@ -305,15 +326,16 @@ function moving(cv) {
     }
     if (meteor) {
       const m = meteor;
-      m.x += m.vx; m.y += m.vy; m.life++;
+      const step = light ? 2 : 1;
+      m.x += m.vx * step; m.y += m.vy * step; m.life += step;
       const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
       g.addColorStop(0, "rgba(240,250,220,.9)"); g.addColorStop(1, "rgba(200,230,90,0)");
       ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14); ctx.stroke();
       if (m.life > 70 || m.x < -50 || m.x > W + 50 || m.y > H + 50) meteor = null;
     }
-    // the nebula drifts very slowly the same way as the near stars
+    // the nebula drifts very slowly the same way as the near stars (not on a phone: there it stays still)
     glows.forEach((g, i) => {
-      if (!g) return;
+      if (!g || light) return;
       const depth = [0.5, 0.35, 0.2][i];
       g.style.transform = `translate3d(${rest[i].x * W - dx * depth * 120}px,${rest[i].y * H - dy * depth * 90}px,0)`;
     });
@@ -323,7 +345,10 @@ function moving(cv) {
       name.style.setProperty("--ty", `${(((e.y * H - nameBox.top) / nameBox.height) * 100).toFixed(1)}%`);
     }
     cv.skyFrames = (cv.skyFrames || 0) + 1;
-    raf = calm || document.hidden ? 0 : requestAnimationFrame(frame);
+    // lite: stop once nothing needs another frame (the next touch starts it again)
+    const settling = Math.abs(tx - e.x) + Math.abs(ty - e.y) > 0.002 || e.lens > 0.01;
+    const busy = touching || pulses.length > 0 || show !== null || meteor !== null || settling;
+    raf = calm || document.hidden || (light && !busy) ? 0 : requestAnimationFrame(frame);
   }
 
   const start = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -331,7 +356,7 @@ function moving(cv) {
   start();
   // The name's size is known only once its font has arrived.
   document.fonts?.ready.then(() => { nameBox = name ? name.getBoundingClientRect() : null; });
-  addEventListener("resize", later(() => { build(); if (reduced.matches) start(); }, 150));
+  addEventListener("resize", later(() => { build(); if (reduced.matches || lite()) start(); }, 150));
   // Hidden: everything stops, the signs too (their clock is moved on by the time away, so they carry on where they were).
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; hiddenAt = performance.now(); }
